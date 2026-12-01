@@ -45,9 +45,25 @@ npm run tauri -- build --debug --no-bundle -- --locked
 | release | `target/release/harness-scope-desktop.exe` |
 | debug | `target/debug/harness-scope-desktop.exe` |
 
-两个命令都会执行前端版本检查、TypeScript 检查和 Vite 构建。当前 `bundle.active=false`，不生成安装器；签名和自动更新未配置。其他平台需要在对应系统安装依赖并验证构建。
+两个命令都会执行前端版本检查、TypeScript 检查和 Vite 构建。如需 Windows x64 安装包，使用 Windows x64 的 MSVC 工具链，在仓库根目录执行：
+
+```powershell
+npm run desktop:installer
+```
+
+NSIS 安装包位于 `target/release/bundle/nsis/`。安装范围为当前 Windows 用户。应用沿用 `%APPDATA%/dev.inariaimu.harness-scope/` 数据目录。安装前退出正在运行的便携版，包括托盘中的实例。
 
 本机最新已验证产物集中在 [releases/](../releases/README.md)，按 `windows-x86_64/`（桌面版）和 `linux-x86_64/`（同步服务端）区分，并附构建清单与 SHA-256。可执行文件和生成清单不进入 Git；该目录不是独立便携数据目录，也不会自动发布到 GitHub。
+
+### GitHub 发行版与应用内更新
+
+首次发布前，用 `npm run tauri -- signer generate -w <仓库外的私钥路径>` 生成更新签名密钥。将生成的公钥内容配置为 GitHub 仓库变量 `TAURI_UPDATER_PUBLIC_KEY`，将对应私钥内容配置为仓库 Secret `TAURI_SIGNING_PRIVATE_KEY`。密钥有密码时，再配置 Secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`。后续版本继续使用同一对密钥，已安装版本会用内嵌公钥验证后续安装包。
+
+版本同步并提交后，推送与版本号一致的稳定标签（例如 `v0.2.1`）。[Windows 发行工作流](../.github/workflows/desktop-release.yml) 会构建并上传 NSIS 安装包、签名和 `latest.json` 到 GitHub Release 草稿。检查产物后将发行版发布为 Latest。[GitHub 发行版](https://github.com/ssp97/harness-scope/releases/latest)
+
+用户首次从 Release 下载并安装 `*-setup.exe`。之后在「设置 → 关于 → 应用更新」点击「检查更新」，再确认下载并安装提示中的版本。应用从 GitHub Release 下载与平台匹配的安装包，验证签名后启动安装程序。浏览器开发模式和本地未签名安装包用于开发和测试。
+
+正式发布前，用 Windows x64 测试机安装较旧的签名安装包，准备独立的测试数据，再通过更新入口下载并安装下一版。确认重启后版本更新、原数据可读，再检查已是最新版本时的提示。
 
 ## 浏览器开发与合成演示
 

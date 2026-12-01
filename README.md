@@ -66,7 +66,9 @@ npm run desktop
 
 启动后在「应用」页检查数据来源目录，在「用量」和「会话」页查看结果。供应商账号与多设备同步按需配置。
 
-Windows 可执行文件的构建步骤见[开发与构建](docs/DEVELOPMENT.md)。自部署同步服务见[服务器说明](server/README.md)。
+Windows x64 用户可下载安装包，安装后在「设置 → 关于」检查并安装更新。[GitHub 最新发行版](https://github.com/ssp97/harness-scope/releases/latest)
+
+安装包和可执行文件的构建步骤见[开发与构建](docs/DEVELOPMENT.md)。自部署同步服务见[服务器说明](server/README.md)。
 
 ## 数据与边界
 
